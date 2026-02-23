@@ -7,6 +7,8 @@ import com.yourapp.pricetracker.data.remote.api.WebSocketService
 import com.yourapp.pricetracker.domain.model.Price
 import com.yourapp.pricetracker.domain.repository.IPriceRepository
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Named
@@ -20,10 +22,8 @@ class PriceRepositoryImpl @Inject constructor(
 ) : IPriceRepository {
     override fun getRealtimePrice(symbol: String): Flow<Price> {
         val mappedSymbol = symbol.replace("/", "").uppercase()
-        // If it's a forex or non-crypto, we might fallback to REST polling elsewhere,
-        // but for now we emit from the websocket flow which processes Binance cryptos
         return webSocketService.priceFlow
-            .kotlinx.coroutines.flow.filter { it.symbol.equals(mappedSymbol, ignoreCase = true) }
+            .filter { it.symbol.equals(mappedSymbol, ignoreCase = true) }
             .map { ticker ->
                 val current = ticker.currentPrice.toDoubleOrNull() ?: 0.0
                 val change = ticker.priceChange.toDoubleOrNull() ?: 0.0
@@ -41,13 +41,12 @@ class PriceRepositoryImpl @Inject constructor(
                 val currentPrice = response.price.toDoubleOrNull() ?: 0.0
                 Price(symbol, currentPrice, 0.0, 0.0, System.currentTimeMillis())
             } else {
-                val mappedSymbol = symbol.uppercase()
-                val response = twelveDataApi.getTwelveDataPrice(mappedSymbol)
+                val response = twelveDataApi.getTwelveDataPrice(symbol.uppercase())
                 val currentPrice = response.price.toDoubleOrNull() ?: 0.0
                 Price(symbol, currentPrice, 0.0, 0.0, System.currentTimeMillis())
             }
         } catch (e: Exception) {
-            Price(symbol, 0.0, 0.0, 0.0, System.currentTimeMillis()) // fallback
+            Price(symbol, 0.0, 0.0, 0.0, System.currentTimeMillis())
         }
     }
 
@@ -56,6 +55,6 @@ class PriceRepositoryImpl @Inject constructor(
     }
 
     override suspend fun getWatchlist(): List<String> {
-        return watchlistDao.getAllWatchlist().map { it.symbol }
+        return watchlistDao.getAllWatchlist().first().map { it.symbol }
     }
 }
