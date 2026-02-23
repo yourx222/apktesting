@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -21,11 +24,10 @@ android {
             useSupportLibrary = true
         }
 
-        val localProperties = java.util.Properties().apply {
-            val file = rootProject.file("local.properties")
-            if (file.exists()) {
-                load(file.inputStream())
-            }
+        val localProperties = Properties()
+        val propertiesFile = rootProject.file("local.properties")
+        if (propertiesFile.exists()) {
+            localProperties.load(propertiesFile.inputStream())
         }
         val alphaVantageKey = localProperties["ALPHA_VANTAGE_KEY"]?.toString() ?: "DUMMY_KEY"
         val twelveDataKey = localProperties["TWELVE_DATA_KEY"]?.toString() ?: "DUMMY_KEY"
