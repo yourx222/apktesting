@@ -7,6 +7,8 @@ import com.yourapp.pricetracker.domain.model.AssetCategory
 import com.yourapp.pricetracker.domain.model.Price
 import com.yourapp.pricetracker.domain.repository.IPriceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,8 +33,8 @@ class DashboardViewModel @Inject constructor(
             )
             _assets.value = initialAssets
 
-            while(kotlinx.coroutines.isActive) {
-                kotlinx.coroutines.delay(5000)
+            while(isActive) {
+                delay(5000)
                 val updatedAssets = _assets.value.map { (asset, price) ->
                     if (asset.category == AssetCategory.CRYPTO) {
                         try {

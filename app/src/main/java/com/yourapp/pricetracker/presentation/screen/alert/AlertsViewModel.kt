@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.yourapp.pricetracker.data.local.database.dao.AlertDao
 import com.yourapp.pricetracker.data.local.database.entity.AlertEntity
-import com.yourapp.pricetracker.domain.model.AlertType
+import com.yourapp.pricetracker.data.local.database.entity.AlertType
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,8 +22,8 @@ class AlertsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            alertDao.getActiveAlerts().collectLatest {
-                _alerts.value = it
+            alertDao.getActiveAlerts().collectLatest { list ->
+                _alerts.value = list
             }
         }
     }
@@ -34,7 +34,7 @@ class AlertsViewModel @Inject constructor(
                 AlertEntity(
                     symbol = symbol.uppercase(),
                     targetValue = targetValue,
-                    type = type,
+                    alertType = type,
                     isActive = true
                 )
             )
@@ -43,7 +43,7 @@ class AlertsViewModel @Inject constructor(
 
     fun deactivateAlert(alertId: Int) {
         viewModelScope.launch {
-            alertDao.deactivateAlert(alertId)
+            alertDao.deactivateAlert(alertId.toString())
         }
     }
 }

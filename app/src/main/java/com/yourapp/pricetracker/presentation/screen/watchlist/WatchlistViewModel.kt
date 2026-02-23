@@ -21,8 +21,8 @@ class WatchlistViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            watchlistDao.getAllWatchlist().collectLatest {
-                _watchlist.value = it.sortedBy { entity -> entity.orderIndex }
+            watchlistDao.getAllWatchlist().collectLatest { list ->
+                _watchlist.value = list.sortedBy { entity -> entity.orderIndex }
             }
         }
     }

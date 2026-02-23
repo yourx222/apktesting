@@ -11,7 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.yourapp.pricetracker.domain.model.AlertType
+import com.yourapp.pricetracker.data.local.database.entity.AlertType
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -51,11 +51,11 @@ fun AlertsScreen(
                                 Column {
                                     Text(alert.symbol, style = MaterialTheme.typography.titleMedium)
                                     Text(
-                                        "${if(alert.type == AlertType.PRICE_ABOVE) "Above" else "Below"} $${alert.targetValue}",
+                                        "${if (alert.alertType == AlertType.PRICE_ABOVE) "Above" else "Below"} $${alert.targetValue}",
                                         style = MaterialTheme.typography.bodyMedium
                                     )
                                 }
-                                Button(onClick = { viewModel.deactivateAlert(alert.id.toInt()) }) {
+                                Button(onClick = { viewModel.deactivateAlert(alert.id) }) {
                                     Text("Remove")
                                 }
                             }
